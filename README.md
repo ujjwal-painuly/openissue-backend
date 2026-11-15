@@ -98,3 +98,9 @@ The automated test suite covers query helpers, request validation and permission
 - The access token is returned by login/register and is valid for the configured duration. Refresh-token rotation, password reset emails, OAuth, file uploads and production observability are not implemented in this MVP.
 - Public repositories are readable by authenticated users. Creating issues in a public repository is allowed for an authenticated user. Updating an issue is allowed for its author, a repository member, or the owner. Deleting issues and changing repository settings are restricted to repository maintainers/owners respectively.
 - The API is deployed on Render and connected to MongoDB Atlas. The frontend is not included in this repository; deploy the React frontend separately and set `CLIENT_ORIGIN` to its exact origin instead of `*` for production.
+
+---
+
+## Maintainer
+
+**Ujjwal Painuly** · [GitHub](https://github.com/ujjwal-painuly) · [LinkedIn](https://www.linkedin.com/in/code-with-ujjwal-83828a352/) · [YouTube — Code With Ujjwal](https://www.youtube.com/@Ujjwalpainuly09)
