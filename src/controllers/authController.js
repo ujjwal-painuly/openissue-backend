@@ -3,6 +3,10 @@ import { User } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
 import { createAccessToken } from '../utils/token.js';
 
+// Run the same expensive password check when an email does not exist.
+// This reduces the timing difference that can otherwise reveal registered accounts.
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync('openissue-login-timing-placeholder', 12);
+
 function sendAuthenticatedUser(res, user, statusCode = 200) {
   const safeUser = {
     id: user.id,
@@ -39,10 +43,9 @@ export async function login(req, res) {
   const { email, password } = req.validated.body;
   const user = await User.findOne({ email: email.toLowerCase() }).select('+passwordHash');
 
-  // Use the same message for unknown email and wrong password to avoid account enumeration.
-  const passwordMatches = user
-    ? await bcrypt.compare(password, user.passwordHash)
-    : false;
+  // Always perform a bcrypt comparison so an unknown email does not skip the expensive work.
+  const passwordHash = user?.passwordHash ?? DUMMY_PASSWORD_HASH;
+  const passwordMatches = await bcrypt.compare(password, passwordHash);
 
   if (!user || !passwordMatches) {
     throw new AppError('Email or password is incorrect', 401);
