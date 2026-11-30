@@ -17,7 +17,7 @@ test('registration rejects passwords exceeding bcrypt 72-byte limit', () => {
   assert.equal(registerSchema.safeParse(validRequest('😀'.repeat(20))).success, false);
 });
 
-test('login schema still accepts a valid email and password', () => {
+test('login accepts a valid password within bcrypt byte limit', () => {
   const result = loginSchema.safeParse({
     body: { email: 'test@example.com', password: 'valid-password' },
     params: {},
@@ -25,4 +25,14 @@ test('login schema still accepts a valid email and password', () => {
   });
 
   assert.equal(result.success, true);
+});
+
+test('login rejects passwords that exceed bcrypt 72-byte limit in UTF-8', () => {
+  const result = loginSchema.safeParse({
+    body: { email: 'test@example.com', password: 'a'.repeat(71) + 'é' },
+    params: {},
+    query: {}
+  });
+
+  assert.equal(result.success, false);
 });
